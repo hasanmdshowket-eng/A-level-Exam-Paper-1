@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Level English Language: The Grammar of the Irrealis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Global Font Setting: Times New Roman */
+        body, input, textarea, button, .feedback-panel, .passage-box { 
+            font-family: 'Times New Roman', Times, serif; 
+        }
+        
+        body { 
+            background-color: #f3f4f6; 
+            color: #1a202c;
+        }
+
+        /* Paper Layout */
+        .exam-paper { 
+            max-width: 900px; 
+            margin: 0 auto; 
+            background: white; 
+            box-shadow: 0 4px 25px rgba(0,0,0,0.05); 
+            min-height: 100vh; 
+            border-top: 5px solid #2c3e50; /* Academic dark blue top border */
+        }
+
+        /* Timer */
+        .timer-fixed { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            background: rgba(255, 255, 255, 0.98); 
+            border-bottom: 3px double #e2e8f0; /* Double border for classic feel */
+            z-index: 50; 
+            padding: 0.75rem; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
+        }
+
+        /* Typography Tweaks for Times New Roman */
+        h1, h2, h3, h4 {
+            letter-spacing: -0.02em; /* Tighter tracking for classic serif headers */
+        }
+        p, li {
+            font-size: 1.05rem; /* Slightly larger base size for readability */
+            line-height: 1.6;
+        }
+
+        /* Passage Box */
+        .passage-box { 
+            background-color: #f9fafb; 
+            border: 1px solid #d1d5db;
+            border-left: 4px solid #2c3e50; 
+            padding: 1.5rem; 
+            font-style: italic;
+            margin-bottom: 1.5rem; 
+        }
+
+        /* Question Cards */
+        .question-card { 
+            border-bottom: 1px solid #e2e8f0; 
+            padding: 2.5rem 2rem; 
+        }
+        .question-card:last-child { border-bottom: none; }
+
+        /* Inputs */
+        .input-box { 
+            width: 100%; 
+            padding: 0.75rem; 
+            border: 1px solid #9ca3af; /* Darker border for higher contrast */
+            border-radius: 2px; /* Sharper corners */
+            margin-top: 0.5rem; 
+            transition: all 0.2s; 
+            font-size: 1rem;
+        }
+        .input-box:focus { 
+            outline: none; 
+            border-color: #2c3e50; 
+            box-shadow: 0 0 0 2px rgba(44, 62, 80, 0.1);
+        }
+
+        /* Buttons */
+        .btn-primary { 
+            background-color: #2c3e50; 
+            color: white; 
+            padding: 0.75rem 2rem; 
+            border-radius: 2px; 
+            font-weight: bold; 
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: background 0.2s; 
+        }
+        .btn-primary:hover { background-color: #1a252f; }
+
+        /* Feedback Panels */
+        .feedback-panel { 
+            background-color: #fcfdfc; 
+            border: 1px solid #86efac; 
+            border-left: 4px solid #16a34a;
+            padding: 1.5rem; 
+            margin-top: 1.5rem; 
+            display: none; 
+        }
+        .rubric-title { 
+            color: #166534; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            font-size: 0.85rem; 
+            margin-bottom: 0.5rem; 
+            border-bottom: 1px solid #bbf7d0;
+            padding-bottom: 4px;
+            display: inline-block;
+        }
+        .model-answer { 
+            color: #14532d; 
+            margin-bottom: 1rem; 
+            border-left: 2px solid #bbf7d0;
+            padding-left: 1rem;
+        }
+        .examiner-note { 
+            font-size: 0.95rem; 
+            color: #4b5563; 
+            background: #f9fafb; 
+            padding: 1rem; 
+            border: 1px solid #e5e7eb; 
+        }
+        
+        /* Logic Helpers */
+        .correct-input { border-color: #16a34a; background-color: #f0fdf4; }
+        .incorrect-input { border-color: #dc2626; background-color: #fef2f2; }
+        
+        [v-cloak] { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="app" v-cloak>
+
+    <!-- TOP BAR / TIMER -->
+    <div class="timer-fixed" v-if="!submitted">
+        <div class="flex items-center gap-6 w-full max-w-4xl">
+            <div class="text-slate-800 font-bold uppercase text-sm tracking-widest">Time Remaining:</div>
+            <div class="text-2xl font-bold" :class="{'text-red-700': timeRemaining < 300, 'text-slate-900': timeRemaining >= 300}">
+                {{ formattedTime }}
+            </div>
+            <div class="flex-grow h-1 bg-slate-200 overflow-hidden ml-4 border border-slate-300">
+                <div class="h-full bg-slate-800 transition-all duration-1000" :style="{ width: progressPercentage + '%' }"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN EXAM PAPER -->
+    <div class="exam-paper pt-20 pb-20">
+        
+        <!-- Header -->
+        <div class="px-10 pb-8 pt-8 border-b-2 border-slate-800">
+            <div class="flex justify-between items-end">
+                <div>
+                    <h1 class="text-4xl font-bold text-slate-900 mb-2">A-Level English Language</h1>
+                    <h2 class="text-2xl text-slate-700 italic">Paper 1: The Grammar of the "Irrealis"</h2>
+                </div>
+                <div class="text-right text-base text-slate-600 leading-tight">
+                    <p><strong>Duration:</strong> 1 Hour</p>
+                    <p><strong>Total Marks:</strong> 75</p>
+                    <p class="mt-2">Candidate ID: <span class="border-b border-slate-400 px-1">GUEST_USER_01</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION A -->
+        <div class="question-card">
+            <div class="flex items-center mb-4">
+                <span class="bg-slate-800 text-white text-sm font-bold px-3 py-1 uppercase tracking-widest mr-3">Section A</span>
+                <h3 class="text-2xl font-bold text-slate-800">The Mandative Subjunctive (25 Marks)</h3>
+            </div>
+            
+            <p class="text-slate-700 mb-4 text-lg"><strong>Instruction:</strong> Read the extract below and answer Question 1.</p>
+
+            <div class="passage-box">
+                <div class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 not-italic">Extract: Corporate Memorandum</div>
+                <p>"It is vital that every manager <strong>be</strong> aware of the new compliance protocols. I request that each department head <strong>submit</strong> their revised budget by Friday. Furthermore, the board insists that no employee <strong>speak</strong> to the press regarding the merger. It is essential that this information <strong>remain</strong> confidential to avoid market volatility."</p>
+            </div>
+
+            <!-- Q1(a) -->
+            <div class="mb-10">
+                <div class="flex justify-between items-baseline mb-2 border-b border-slate-300 pb-1">
+                    <h4 class="font-bold text-lg text-slate-900">Question 1(a)</h4>
+                    <span class="font-bold text-slate-600">[3 marks]</span>
+                </div>
+                <p class="text-lg text-slate-800 mb-3">Identify three verbs in the text that are in the subjunctive mood.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <input type="text" v-model="answers.q1a_1" :disabled="submitted" class="input-box" placeholder="Verb 1..." :class="getValidationClass('q1a_1', ['be', 'submit', 'speak', 'remain'])">
+                    <input type="text" v-model="answers.q1a_2" :disabled="submitted" class="input-box" placeholder="Verb 2..." :class="getValidationClass('q1a_2', ['be', 'submit', 'speak', 'remain'])">
+                    <input type="text" v-model="answers.q1a_3" :disabled="submitted" class="input-box" placeholder="Verb 3..." :class="getValidationClass('q1a_3', ['be', 'submit', 'speak', 'remain'])">
+                </div>
+                
+                <!-- Feedback Q1(a) -->
+                <div v-if="submitted" class="feedback-panel" style="display: block;">
+                    <div class="rubric-title">Correct Answer</div>
+                    <p class="text-lg text-slate-800">Acceptable answers: <strong>be, submit, speak, remain</strong>.</p>
+                    <p class="text-sm text-slate-600 mt-1 italic">Note: 'Insists' or 'Request' are indicative trigger verbs, not subjunctive verbs.</p>
+                </div>
+            </div>
+
+            <!-- Q1(b) -->
+            <div class="mb-10">
+                <div class="flex justify-between items-baseline mb-2 border-b border-slate-300 pb-1">
+                    <h4 class="font-bold text-lg text-slate-900">Question 1(b)</h4>
+                    <span class="font-bold text-slate-600">[7 marks]</span>
+                </div>
+                <p class="text-lg text-slate-800 mb-3">Explain the "Base Form" rule that governs these verbs. How would they change if written in the Indicative mood?</p>
+                <textarea v-model="answers.q1b" :disabled="submitted" class="input-box h-32" placeholder="Type your analysis here..."></textarea>
+                
+                <!-- Feedback Q1(b) -->
+                <div v-if="submitted" class="feedback-panel" style="display: block;">
+                    <div class="rubric-title">Model Answer</div>
+                    <p class="model-answer">"The Mandative Subjunctive uses the bare infinitive (base form) of the verb. It lacks the third-person '-s' inflection used in the indicative. For example, the indicative 'he speaks' becomes 'he speak'. Crucially, the verb 'to be' remains 'be' rather than changing to 'is' or 'are'."</p>
+                    <div class="rubric-title mt-4">Examiner's Note</div>
+                    <div class="examiner-note">
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>Award marks for mentioning <strong>Bare Infinitive</strong>.</li>
+                            <li>Award marks for noting the lack of <strong>3rd person '-s'</strong>.</li>
+                            <li>Award marks for contrasting with Indicative (Fact) forms.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q1(c) -->
+            <div class="mb-2">
+                <div class="flex justify-between items-baseline mb-2 border-b border-slate-300 pb-1">
+                    <h4 class="font-bold text-lg text-slate-900">Question 1(c)</h4>
+                    <span class="font-bold text-slate-600">[15 marks]</span>
+                </div>
+                <p class="text-lg text-slate-800 mb-3">Analyse why the writer chose the subjunctive mood here. What "communicative pressure" or tone does it add? Refer to <em>Deontic Modality</em>.</p>
+                <textarea v-model="answers.q1c" :disabled="submitted" class="input-box h-48" placeholder="Type your essay response here..."></textarea>
+
+                <!-- Feedback Q1(c) -->
+                <div v-if="submitted" class="feedback-panel" style="display: block;">
+                    <div class="rubric-title">Model Answer Summary</div>
+                    <p class="model-answer">"The writer uses the subjunctive to establish Deontic Modality—expressing necessity and obligation. This creates a formal, impersonal, and authoritative tone appropriate for corporate policy. Unlike the imperative ('Do not speak'), which can be rude, or the modal ('You must not speak'), the subjunctive ('insists that no employee speak') embeds the command in institutional authority."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION B -->
+        <div class="question-card bg-slate-50">
+            <div class="flex items-center mb-4">
+                <span class="bg-slate-800 text-white text-sm font-bold px-3 py-1 uppercase tracking-widest mr-3">Section B</span>
+                <h3 class="text-2xl font-bold text-slate-800">Theoretical Frameworks (25 Marks)</h3>
+            </div>
+            
+            <div class="mb-2">
+                <div class="flex justify-between items-baseline mb-2 border-b border-slate-300 pb-1">
+                    <h4 class="font-bold text-lg text-slate-900">Question 2</h4>
+                    <span class="font-bold text-slate-600">[25 marks]</span>
+                </div>
+                <blockquote class="border-l-4 border-slate-800 pl-6 italic text-slate-800 text-xl mb-6 mt-4">
+                    “In English, the past tense does not always refer to past time.”
+                </blockquote>
+                <p class="text-lg text-slate-800 mb-3">Discuss this statement with reference to the <strong>Remoteness Theory</strong>. Explain <em>Temporal Remoteness</em> vs. <em>Modal Remoteness</em> using the Second Conditional ("If I won the lottery...") as an example.</p>
+                <textarea v-model="answers.q2" :disabled="submitted" class="input-box h-64" placeholder="Construct your argument..."></textarea>
+
+                <!-- Feedback Q2 -->
+                <div v-if="submitted" class="feedback-panel" style="display: block;">
+                    <div class="rubric-title">Key Marking Points</div>
+                    <div class="examiner-note">
+                        <p class="mb-2"><strong>1. Definition:</strong> Must explain that "Past Tense" is actually a marker of <strong>Distance/Remoteness</strong> from the speaker's reality.</p>
+                        <p class="mb-2"><strong>2. Distinction:</strong></p>
+                        <ul class="list-disc pl-5 mb-2">
+                            <li><strong>Temporal Remoteness:</strong> Distance in Time (History).</li>
+                            <li><strong>Modal Remoteness:</strong> Distance from Fact (Hypothesis).</li>
+                        </ul>
+                        <p class="mb-2"><strong>3. Application:</strong> In "If I won", 'won' is morphologically past, but semantically refers to a hypothetical present (The "Fake Past").</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION C -->
+        <div class="question-card">
+            <div class="flex items-center mb-4">
+                <span class="bg-slate-800 text-white text-sm font-bold px-3 py-1 uppercase tracking-widest mr-3">Section C</span>
+                <h3 class="text-2xl font-bold text-slate-800">Comparative Structures (25 Marks)</h3>
+            </div>
+            
+            <div class="mb-2">
+                <div class="flex justify-between items-baseline mb-2 border-b border-slate-300 pb-1">
+                    <h4 class="font-bold text-lg text-slate-900">Question 3</h4>
+                    <span class="font-bold text-slate-600">[25 marks]</span>
+                </div>
+                <p class="text-lg text-slate-800 mb-3">Compare and contrast the <strong>Second Conditional</strong> and the <strong>Third Conditional</strong>. Address structure, function, the concept of "Double Remoteness", and the "Double Would" error.</p>
+                <textarea v-model="answers.q3" :disabled="submitted" class="input-box h-64" placeholder="Write your comparative essay..."></textarea>
+
+                <!-- Feedback Q3 -->
+                <div v-if="submitted" class="feedback-panel" style="display: block;">
+                    <div class="rubric-title">Model Comparison</div>
+                    <table class="w-full text-base text-left text-slate-800 mb-4 border-collapse border border-slate-300">
+                        <thead class="text-sm uppercase bg-slate-100">
+                            <tr>
+                                <th class="px-4 py-2 border border-slate-300">Feature</th>
+                                <th class="px-4 py-2 border border-slate-300">2nd Conditional</th>
+                                <th class="px-4 py-2 border border-slate-300">3rd Conditional</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-slate-300">
+                                <td class="px-4 py-2 font-bold border-r border-slate-300">Function</td>
+                                <td class="px-4 py-2 border-r border-slate-300">Hypothetical Present</td>
+                                <td class="px-4 py-2">Counterfactual Past (Regret)</td>
+                            </tr>
+                            <tr class="border-b border-slate-300">
+                                <td class="px-4 py-2 font-bold border-r border-slate-300">Logic</td>
+                                <td class="px-4 py-2 border-r border-slate-300">Single Remoteness (Reality)</td>
+                                <td class="px-4 py-2">Double Remoteness (Reality + Time)</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2 font-bold border-r border-slate-300">Structure</td>
+                                <td class="px-4 py-2 border-r border-slate-300">Past Simple + Would</td>
+                                <td class="px-4 py-2">Past Perfect + Would Have</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="examiner-note">
+                        <strong>The "Double Would" Error:</strong> Candidates must explain that placing 'would' in the if-clause ("If I would have known") is incorrect because the condition sets the stage (background), while 'would' marks the result.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBMIT AREA -->
+        <div class="p-10 bg-slate-50 text-center border-t border-slate-300" v-if="!submitted">
+            <p class="text-slate-700 mb-6 text-lg italic">Once you submit, the marking scheme and examiner's notes will be revealed for self-assessment.</p>
+            <button @click="submitExam" class="btn-primary text-lg shadow-lg transform hover:-translate-y-1">Submit Exam Paper</button>
+        </div>
+
+        <div class="p-10 bg-green-50 text-center border-t border-green-200" v-else>
+            <h3 class="text-2xl font-bold text-green-900 mb-2 uppercase tracking-wider">Exam Submitted</h3>
+            <p class="text-green-800 mb-6 text-lg">Please scroll up to review the <strong>Model Answers</strong> and <strong>Examiner Notes</strong> revealed in green panels below each question.</p>
+            <button @click="resetExam" class="text-slate-600 underline hover:text-slate-900 font-bold text-lg">Reset & Try Again</button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Vue.js for Logic -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                timeTotal: 3600, // 1 Hour in seconds
+                timeRemaining: 3600,
+                timerInterval: null,
+                submitted: false,
+                answers: {
+                    q1a_1: '',
+                    q1a_2: '',
+                    q1a_3: '',
+                    q1b: '',
+                    q1c: '',
+                    q2: '',
+                    q3: ''
+                }
+            }
+        },
+        computed: {
+            formattedTime() {
+                const m = Math.floor(this.timeRemaining / 60);
+                const s = this.timeRemaining % 60;
+                return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            },
+            progressPercentage() {
+                return ((this.timeTotal - this.timeRemaining) / this.timeTotal) * 100;
+            }
+        },
+        methods: {
+            startTimer() {
+                this.timerInterval = setInterval(() => {
+                    if (this.timeRemaining > 0) {
+                        this.timeRemaining--;
+                    } else {
+                        this.submitExam();
+                    }
+                }, 1000);
+            },
+            submitExam() {
+                clearInterval(this.timerInterval);
+                this.submitted = true;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+            resetExam() {
+                this.submitted = false;
+                this.timeRemaining = 3600;
+                this.answers = { q1a_1: '', q1a_2: '', q1a_3: '', q1b: '', q1c: '', q2: '', q3: '' };
+                this.startTimer();
+            },
+            getValidationClass(field, correctValues) {
+                if (!this.submitted) return '';
+                const val = this.answers[field].toLowerCase().trim();
+                if (correctValues.includes(val)) return 'correct-input';
+                return 'incorrect-input';
+            }
+        },
+        mounted() {
+            this.startTimer();
+        }
+    }).mount('#app');
+</script>
+
+</body>
+</html>
